@@ -185,16 +185,17 @@ function applyMonth(tab) {
       'GRG Duties - ' + currentMonthLabel;
   }
 
-  // if (hdrValid) {
-  //   hdrValid.textContent =
-  //     'Availability valid as of ' + getYesterday();
-  // }
-
-  // hardcoded updated date due to no reliable update meechanism
+  // back to using yesterday, who knows if this will be valid [20261117 AR]
   if (hdrValid) {
     hdrValid.textContent =
-      'Availability valid as of 02 November 2026 07:00';
+      'Availability valid as of ' + getYesterday();
   }
+
+  // hardcoded updated date due to no reliable update meechanism
+  // if (hdrValid) {
+  //   hdrValid.textContent =
+  //     'Availability valid as of 02 November 2026 07:00';
+  // }
   
 }
 
