@@ -558,29 +558,31 @@ function buildMessage(name) {
     var comment = document.getElementById('volComment').value.trim();
 
     var lines = [
-        '🎓 *Courses & Guidings Booking*',
+        '\u{1F393} *Courses & Guidings*',
         '',
-        '👋 Name: ' + name,
+        '\u{1F44B} ' + '*' + name + '*',
         ''
-    ];
+    ];   
 
     selectedEvents.forEach(function(ev) {
         lines.push(
-            '📅 ' + ev.dateFmt + ' — ' + ev.time +
-            ' | ' + ev.typeDetail +
-            ' | ' + ev.school
+            '\u{1F4C5} ' + ev.dateFmt + ' — ' + ev.time,
+            '\u{1F3EB} ' + ev.typeDetail,
+            '\u{1F3E4} ' + ev.school,
+            ''
         );
-    });
+    });    
 
     lines.push('');
     lines.push(
-        '📋 Total: ' + selectedEvents.length +
-        ' event' + (selectedEvents.length !== 1 ? 's' : '')
+        '\u{1F4CB} ' + selectedEvents.length +
+        (selectedEvents.length === 1 ? ' duty' : ' duties')
     );
-
+    
+    lines.push('');
     if (comment) {
-        lines.push('💬 Comment: ' + comment);
-    }
+        lines.push('\u{1F4AC} ' + comment);
+    }    
 
     return lines.join('\n');
 }
