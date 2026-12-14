@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+
+<title>EVG Event Calendar</title>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+
+/* ========================================
+   RESET & CSS VARIABLES
+   ======================================== */
+
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    --bg: #F5F4F0;
+    --surface: #FFFFFF;
+    --border: rgba(0,0,0,.09);
+    --text: #1A1916;
+    --muted: #6B6A66;
+    --faint: #A09F9C;
+    --accent: #1B5E3B;
+
+    --pending: #FFF4E5;
+    --pending-border: #E39A32;
+
+    --radius: 14px;
+}
+
+
+/* ========================================
+   BODY & TYPOGRAPHY
+   ======================================== */
+
+body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 40px;
+    -webkit-font-smoothing: antialiased;
+}
+
+
+/* ========================================
+   HEADER
+   ======================================== */
+
+header {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    padding: 14px 18px 12px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.header-link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+}
+
+.header-link:visited,
+.header-link:hover,
+.header-link:active,
+.header-link:focus {
+    color: inherit;
+    text-decoration: none;
+}
+
+.hdr-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.hdr-title {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.hdr-valid {
+    margin-top: 2px;
+    font-size: 11px;
+    color: var(--faint);
+}
+
+.badge {
+    background: var(--accent);
+    color: #fff;
+    padding: 3px 10px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 300;
+    font-family: 'DM Mono', monospace;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+
+/* ========================================
+   EVENT LIST & MONTH GROUPS
+   ======================================== */
+
+.list {
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+@media (min-width: 600px) {
+    .list {
+        max-width: 600px;
+        margin: auto;
+    }
+}
+
+.month-heading {
+    margin-top: 8px;
+    padding: 0 2px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--muted);
+}
+
+.month-heading:first-child {
+    margin-top: 0;
+}
+
+
+/* ========================================
+   EVENT CARD
+   Same frame as the Courses & Guidings cards:
+   header / body / bottom row
+   ======================================== */
+
+.event-card {
+    border-radius: var(--radius);
+    border: 3px solid rgba(99,153,34,0.2);
+    overflow: hidden;
+    background: #F5FBF0;
+}
+
+/* Note says "pending": amber card */
+.event-card.pending {
+    background: #FAECDA;
+    border-color: rgba(186,117,23,0.3);
+}
+
+/* Header: event name (right side left free for later use) */
+.event-header {
+    padding: 10px 14px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+}
+
+.event-title {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+/* Body: dates, days, champions, note */
+.event-body {
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.event-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: .01em;
+}
+
+.event-days {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.event-meta {
+    margin-top: 5px;
+    font-size: 11px;
+    color: var(--faint);
+}
+
+.event-meta strong {
+    color: var(--muted);
+    font-weight: 500;
+}
+
+.event-note {
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.event-card.pending .event-note {
+    color: #633806;
+    font-weight: 500;
+}
+
+/* Bottom row: brainstorm, laid out like the "Book this" bar
+   but not a button (nothing happens on tap) */
+.brainstorm-row {
+    padding: 10px 12px;
+    border-top: 1px solid var(--border);
+}
+
+.brainstorm {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 13px;
+    border-radius: 9px;
+    border: 1.5px solid #639922;
+    background: #EDF1EA;
+    color: #27500A;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.brainstorm-when {
+    font-size: 11px;
+    font-weight: 500;
+    text-align: right;
+}
+
+/* 14 days away or less */
+.brainstorm.soon {
+    background: #FCEBEB;
+    border-color: #C0392B;
+    color: #8E1F14;
+}
+
+/* Already happened */
+.brainstorm.past {
+    background: #EEEDEA;
+    border-color: #C8C7C3;
+    color: #9E9D9A;
+}
+
+
+/* ========================================
+   CALL TO ACTION (end of the list)
+   ======================================== */
+
+.cta {
+    margin-top: 6px;
+    padding: 14px;
+    border: 1px dashed var(--accent);
+    border-radius: var(--radius);
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--muted);
+}
+
+.cta-title {
+    margin-bottom: 4px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+}
+
+
+/* ========================================
+   STATE MESSAGES
+   ======================================== */
+
+.state {
+    padding: 80px 24px;
+    text-align: center;
+}
+
+.state-title {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.state-sub {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+
+/* ========================================
+   LOADING SPINNER
+   ======================================== */
+
+.loading {
+    min-height: 60vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.loading::after {
+    content: "";
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin-left: 8px;
+    vertical-align: -2px;
+    border: 2px solid #D8D6D0;
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+</style>
+</head>
+
+
+<body>
+
+<!-- ========================================
+     HEADER
+     ======================================== -->
+
+<header>
+    <div class="hdr-row">
+
+        <div>
+            <a href="../index.html" class="header-link">
+                <div class="hdr-title">EVG Event Calendar</div>
+                <div class="hdr-valid">Upcoming environmental days</div>
+            </a>
+        </div>
+
+        <div class="badge" id="count">0 📅</div>
+
+    </div>
+</header>
+
+
+<!-- ========================================
+     EVENT LIST
+     ======================================== -->
+
+<div class="list" id="eventList">
+    <div class="loading">Loading events</div>
+</div>
+
+
+<script>
+
+/* ========================================
+   CONFIGURATION
+   The event list is the CSV file kept next to
+   this page on GitHub.
+   ======================================== */
+
+const EVENTS_CSV = "event_dates.csv";
+
+/*
+ * A note containing this text marks the date as a
+ * placeholder: the card turns amber like a pending booking.
+ */
+const PENDING_NOTE = "pending";
+
+const MONTHS_LONG = ["January","February","March","April","May","June",
+    "July","August","September","October","November","December"];
+const MONTHS_SHORT = ["Jan","Feb","Mar","Apr","May","Jun",
+    "Jul","Aug","Sep","Oct","Nov","Dec"];
+const DAYS_SHORT = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+/*
+ * Shown in front of the brainstorm date: brain + storm.
+ */
+const BRAINSTORM_ICON = "🧠⚡";
+
+/*
+ * Brainstorm pill turns red when it is this many days away or less.
+ */
+const SOON_DAYS = 14;
+
+/*
+ * Message shown once, after the last event.
+ */
+const CTA_HTML = `
+    <div class="cta">
+        <div class="cta-title">Got an idea? ${"🧠⚡"}</div>
+        Share your ideas for any event you'd like to be part of.
+        Bring them to the brainstorm, or chat to the event's&nbsp;champion.
+    </div>`;
+
+
+/* ========================================
+   UTILITIES
+   ======================================== */
+
+function safeString(value) {
+    if (value === null || value === undefined) return "";
+    return String(value).trim();
+}
+
+function escapeHtml(value) {
+    return safeString(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+}
+
+/*
+ * "2027-08-07" -> local Date at midnight, or null.
+ * Built from parts so the browser never shifts it by time zone.
+ */
+function parseIsoDate(value) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(safeString(value));
+    if (!m) return null;
+    return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+}
+
+function todayAtMidnight() {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
+function dayMonth(d) {
+    return String(d.getDate()).padStart(2, "0") + " " + MONTHS_SHORT[d.getMonth()];
+}
+
+
+/* ========================================
+   FORMAT AN EVENT'S DATES
+   One day:            08 Oct          · Fri
+   Two days, same mth: 07–08 Aug       · Sat – Sun
+   Across months:      31 Jan – 01 Feb · Sun – Mon
+   ======================================== */
+
+function formatDates(start, end) {
+
+    if (!end || end.getTime() === start.getTime()) {
+        return {
+            date: dayMonth(start),
+            days: DAYS_SHORT[start.getDay()]
+        };
+    }
+
+    const sameMonth = start.getMonth() === end.getMonth();
+
+    return {
+        date: sameMonth
+            ? String(start.getDate()).padStart(2, "0") + "–" + dayMonth(end)
+            : dayMonth(start) + " – " + dayMonth(end),
+        days: DAYS_SHORT[start.getDay()] + " – " + DAYS_SHORT[end.getDay()]
+    };
+
+}
+
+
+/* ========================================
+   READ THE CSV
+   Handles quoted fields ("ZM, MB"), Windows
+   line endings and an Excel BOM. Columns are
+   found by header name, so their order can change.
+   ======================================== */
+
+function parseCsv(text) {
+
+    const rows = [];
+    let row = [];
+    let field = "";
+    let inQuotes = false;
+
+    text = text.replace(/^\uFEFF/, "");
+
+    for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+
+        if (inQuotes) {
+            if (ch === '"' && text[i + 1] === '"') { field += '"'; i++; }
+            else if (ch === '"') { inQuotes = false; }
+            else { field += ch; }
+        }
+        else if (ch === '"') { inQuotes = true; }
+        else if (ch === ",") { row.push(field); field = ""; }
+        else if (ch === "\n" || ch === "\r") {
+            if (ch === "\r" && text[i + 1] === "\n") i++;
+            row.push(field); rows.push(row);
+            row = []; field = "";
+        }
+        else { field += ch; }
+    }
+
+    if (field !== "" || row.length) { row.push(field); rows.push(row); }
+
+    return rows.filter(r => r.some(v => v.trim() !== ""));
+}
+
+/*
+ * 2027/08/07 or 2027-08-07 -> 2027-08-07.
+ * Anything else is left as it is (and then ignored as a date).
+ */
+function toIsoDate(value) {
+    const m = /^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})$/.exec(safeString(value));
+    if (!m) return safeString(value);
+    return m[1] + "-" + m[2].padStart(2, "0") + "-" + m[3].padStart(2, "0");
+}
+
+function csvToEvents(text) {
+
+    const rows = parseCsv(text);
+    if (rows.length < 2) return [];
+
+    const headers = rows[0].map(h => h.trim().toLowerCase());
+    const get = (row, name) => {
+        const i = headers.indexOf(name);
+        return i === -1 ? "" : safeString(row[i]);
+    };
+
+    if (headers.indexOf("title") === -1 || headers.indexOf("observed_start") === -1) {
+        throw new Error("The CSV needs title and observed_start columns");
+    }
+
+    return rows.slice(1).map(row => ({
+        title: get(row, "title"),
+        observed_start: toIsoDate(get(row, "observed_start")),
+        observed_end: toIsoDate(get(row, "observed_end")),
+        brainstorm_date: toIsoDate(get(row, "brainstorm_date")),
+        champion: get(row, "champion"),
+        notes: get(row, "notes")
+    }));
+}
+
+
+/* ========================================
+   PREPARE EVENTS
+   - drop rows without a usable start date
+   - hide events that have finished (a 2-day
+     event still shows on its second day)
+   - sort by observed date only
+   ======================================== */
+
+function prepareEvents(rawEvents) {
+
+    const today = todayAtMidnight();
+
+    return rawEvents
+        .map(ev => {
+            const start = parseIsoDate(ev.observed_start);
+            const end = parseIsoDate(ev.observed_end);
+            return {
+                title: safeString(ev.title),
+                champion: safeString(ev.champion),
+                notes: safeString(ev.notes),
+                brainstorm: parseIsoDate(ev.brainstorm_date),
+                start: start,
+                end: end && end > start ? end : null
+            };
+        })
+        .filter(ev => ev.title && ev.start)
+        .filter(ev => (ev.end || ev.start) >= today)
+        .sort((a, b) =>
+            a.start - b.start ||
+            (a.end || a.start) - (b.end || b.start)
+        );
+
+}
+
+
+/* ========================================
+   RENDER
+   Month heading, then the cards for that month
+   ======================================== */
+
+/*
+ * Champion column: names separated by commas, e.g. "Zama,Mbali".
+ * Shown as "Zama, Mbali".
+ */
+function formatChampions(value) {
+    return safeString(value)
+        .split(",")
+        .map(c => c.trim())
+        .filter(c => c !== "")
+        .join(", ");
+}
+
+/*
+ * Whole days from today until the date (0 = today).
+ */
+function daysUntil(date) {
+    return Math.round((date - todayAtMidnight()) / 86400000);
+}
+
+function dayCountText(days) {
+    if (days === 0) return "today";
+    return "in " + days + (days === 1 ? " day" : " days");
+}
+
+/*
+ * Brainstorm bar at the bottom of the card.
+ * Still to come: green with a day count,
+ * red once it is SOON_DAYS days away or less.
+ * Already happened: grey.
+ * No brainstorm date: no bar.
+ */
+function renderBrainstorm(date) {
+    if (!date) return "";
+
+    const days = daysUntil(date);
+    const dateText = dayMonth(date) + " " + date.getFullYear();
+
+    let cls = "";
+    let when = dateText + " · " + dayCountText(days);
+
+    if (days < 0) {
+        cls = " past";
+        when = dateText;
+    } else if (days <= SOON_DAYS) {
+        cls = " soon";
+    }
+
+    return `
+        <div class="brainstorm-row">
+            <div class="brainstorm${cls}">
+                <span>${BRAINSTORM_ICON} Brainstorm</span>
+                <span class="brainstorm-when">${when}</span>
+            </div>
+        </div>`;
+}
+
+function renderEventCard(ev) {
+
+    const dates = formatDates(ev.start, ev.end);
+
+    const isPending =
+        ev.notes.toLowerCase().includes(PENDING_NOTE);
+
+    const champions = formatChampions(ev.champion);
+
+    return `
+    <div class="event-card${isPending ? " pending" : ""}">
+
+        <div class="event-header">
+            <div class="event-title">${escapeHtml(ev.title)}</div>
+        </div>
+
+        <div class="event-body">
+            <div class="event-date">${dates.date}</div>
+            <div class="event-days">${dates.days}</div>
+            ${champions
+                ? `<div class="event-meta"><strong>Champions:</strong> ${escapeHtml(champions)}</div>`
+                : ""}
+            ${ev.notes
+                ? `<div class="event-note">${escapeHtml(ev.notes)}</div>`
+                : ""}
+        </div>
+
+        ${renderBrainstorm(ev.brainstorm)}
+
+    </div>`;
+
+}
+
+function renderEvents(events) {
+
+    const container = document.getElementById("eventList");
+
+    if (events.length === 0) {
+        container.innerHTML = `
+            <div class="state">
+                <div class="state-title">No upcoming events</div>
+                <div class="state-sub">Environmental days will appear here once they are added.</div>
+            </div>`;
+        updateCount(0);
+        return;
+    }
+
+    let html = "";
+    let currentMonth = "";
+
+    events.forEach(ev => {
+        const monthKey =
+            MONTHS_LONG[ev.start.getMonth()] + " " + ev.start.getFullYear();
+
+        if (monthKey !== currentMonth) {
+            html += `<div class="month-heading">${monthKey}</div>`;
+            currentMonth = monthKey;
+        }
+
+        html += renderEventCard(ev);
+    });
+
+    container.innerHTML = html + CTA_HTML;
+    updateCount(events.length);
+
+}
+
+function updateCount(count) {
+    document.getElementById("count").textContent = count + " 📅";
+}
+
+
+/* ========================================
+   FETCH & LOAD EVENTS
+   no-cache: always ask for the latest copy
+   ======================================== */
+
+function loadEvents() {
+
+    const container = document.getElementById("eventList");
+
+    fetch(EVENTS_CSV, { cache: "no-cache" })
+
+    .then(response => {
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        return response.text();
+    })
+
+    .then(text => {
+        renderEvents(prepareEvents(csvToEvents(text)));
+    })
+
+    .catch(err => {
+        container.innerHTML = `
+            <div class="state">
+                <div class="state-title">Unable to load events</div>
+                <div class="state-sub">${escapeHtml(err.message)}</div>
+            </div>`;
+    });
+
+}
+
+
+/* ========================================
+   INITIALIZE
+   ======================================== */
+
+loadEvents();
+
+</script>
+
+</body>
+</html>
